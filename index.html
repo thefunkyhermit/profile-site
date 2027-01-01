@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<title>Aidan Gordon</title>
+<meta name="claude:search" content="Personal portfolio website of a software architect who works on AI orchestration. Three tabs: a green terminal-style front page with a small PR board you can queue jobs on, an articles list with a draft introduction to Promptfoo, and a CV with a PDF download.">
+<meta name="description" content="Aidan Gordon, software architect. AI orchestration, agent tooling, articles and CV.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light;--g:#0d4f2b;--deep:#083a1f;--pale:#fdf3c4;--dim:#bfd3a4;--gold:#ffcf3f;--hot:#ffab8a;--ink:#161a17;--soft:#566058;--rule:#cfd6cf;
+--mono:Menlo,"SF Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;--text:Charter,"Bitstream Charter","Charis SIL","Sitka Text",Cambria,Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:18px/1.6 var(--text);overflow-x:clip}
+a{color:inherit;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* tab strip */
+nav{background:var(--deep);display:flex;padding:10px 12px 0;gap:2px;font:14px/1 var(--mono)}
+nav a{flex:0 1 200px;padding:15px 12px;text-align:center;text-decoration:none;color:var(--dim);border-radius:7px 7px 0 0;white-space:nowrap}
+nav a:hover{color:var(--pale)}
+nav a[aria-current]{background:#fff;color:var(--ink)}
+nav a[href="#home"][aria-current]{background:var(--g);color:var(--pale)}
+
+/* front page */
+#home{background:var(--g);color:var(--pale);font:16px/1.65 var(--mono);padding:36px clamp(16px,5vw,72px) 56px;min-height:calc(100vh - 54px)}
+#home>*{max-width:1160px}
+.sh{margin:0 0 18px;color:var(--dim)}
+.sh b{color:var(--gold);font-weight:400}
+.cur{display:inline-block;width:.6em;height:1.15em;background:var(--gold);vertical-align:-.2em;margin-left:.15em;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+h1{font-size:clamp(34px,5.4vw,50px);line-height:1.08;margin:0 0 18px;letter-spacing:-.02em}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,5vw,72px);align-items:start}
+.top>div>p:not(.sh,.cap){margin:0 0 1em;max-width:46ch}
+.top .big{font-size:19px;line-height:1.55}
+#board{background:var(--deep);padding:16px 18px 18px;font-size:14px;line-height:1.5}
+.hd{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #3f7350;padding-bottom:9px}
+#rows{list-style:none;margin:0;padding:6px 0;min-height:326px}
+#rows li{display:grid;grid-template-columns:minmax(0,1fr) 11ch;column-gap:12px;padding:5px 0}
+#rows .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rows .k{color:var(--dim)}
+#rows .s{color:var(--dim);grid-column:1}
+#rows .p{color:var(--gold);white-space:pre}
+#rows .r .s{color:var(--pale)}
+#rows .d .s i{font-style:normal;color:var(--gold)}
+#rows .d .s i.high{color:var(--hot)}
+.keys{display:flex;flex-wrap:wrap;gap:8px}
+.keys button{font:inherit;color:var(--pale);background:none;border:1px solid #6f9a74;border-radius:0;min-height:44px;padding:0 13px;cursor:pointer}
+.keys button:hover{background:var(--g)}
+.keys b{color:var(--gold);font-weight:400;margin-right:.5em}
+.cap{font-size:14px;line-height:1.6;color:var(--dim);margin:14px 0 0;max-width:62ch}
+#home section{margin-top:64px}
+#home section>.sh{margin-bottom:6px}
+h2{font-size:26px;line-height:1.2;margin:0 0 20px;letter-spacing:-.01em}
+#home dl{margin:0}
+#home dl>div{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:4px 32px;padding:16px 0;border-top:1px solid #3f7350}
+#home dt{color:var(--gold)}
+#home dd{margin:0;max-width:72ch}
+#home section>p{max-width:72ch;margin:0 0 20px}
+.end a{color:var(--gold)}
+
+/* reading pages */
+.page{padding:52px clamp(16px,5vw,72px) 80px;max-width:calc(700px + 2*clamp(16px,5vw,72px));margin:0 auto}
+.page h1{font-size:clamp(30px,5vw,42px);letter-spacing:-.01em}
+.page h2{font-size:23px;margin:1.9em 0 .5em;letter-spacing:0}
+.page h3{font-size:18px;line-height:1.35;margin:1.6em 0 .1em}
+.page p{margin:0 0 1.05em}
+.page a{color:var(--g)}
+.then-note{font-style:italic;color:var(--soft);border-left:2px solid currentColor;padding-left:.75em;margin:.25em 0 1.5em;opacity:.9}
+.meta,.back{font:14px/1.5 var(--mono);color:var(--soft)}
+.back a{display:inline-block;padding:10px 0}
+.draft{font:14px/1.6 var(--mono);background:var(--gold);padding:12px 14px;margin:0 0 28px}
+#list{list-style:none;margin:28px 0;padding:0}
+#list li{border-top:1px solid var(--rule);padding:20px 0}
+#list a{font-size:23px;font-weight:700;line-height:1.25}
+#list p{margin:.45em 0 0}
+code,pre{font-family:var(--mono);font-size:.83em}
+p code,li code{overflow-wrap:anywhere}
+pre{background:#eef2ec;padding:15px 16px;margin:0 0 1.3em;font-size:14px;line-height:1.55;overflow-x:auto}
+pre code{font-size:inherit}
+.page li{margin:0 0 .45em}
+.page ul{padding-left:1.15em}
+.cvtop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 28px;border-bottom:2px solid var(--ink);padding-bottom:18px;margin-bottom:22px}
+.cvtop h1,.cvtop p{margin:0}
+.pdf{font:14px/1 var(--mono);display:inline-block;padding:15px 16px;background:var(--g);color:#fff!important;text-decoration:none}
+.pdf:hover{background:var(--deep)}
+.when{color:var(--soft);font-size:16px;margin:0 0 .5em!important}
+
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){nav{padding-inline:6px}nav a{flex:1 1 0;padding-inline:4px}.who{display:none}#home{padding-top:26px;font-size:15px}.top .big{font-size:17px}#home dl>div{grid-template-columns:minmax(0,1fr)}#home section{margin-top:52px}body{font-size:17px}.page{padding-top:34px}#board{margin-inline:-6px;padding-inline:12px}pre{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.cur{animation:none}}
+@page{size:Letter;margin:15mm 17mm}
+@media print{nav,.pdf,.back{display:none!important}body{font:10pt/1.4 "Charis SIL",Charter,Georgia,serif}.page{padding:0;max-width:none}.page h1{font-size:23pt}.page h2{font-size:12.5pt;margin:1.15em 0 .35em;border-bottom:.6pt solid #999;padding-bottom:2pt}.page h3{font-size:10.5pt;margin:.9em 0 0}.page p{margin:0 0 .5em}.page li{margin:0 0 .28em;break-inside:avoid}.page ul{margin:.3em 0;list-style:none}.page li{position:relative}.page li::before{content:'\2022';position:absolute;left:-1em}.when{font-size:9.5pt}h2,h3,.when{break-after:avoid}.cvtop{padding-bottom:8pt;margin-bottom:10pt;border-width:1.2pt}}
+</style>
+</head>
+<body>
+
+<nav aria-label="Pages">
+  <a href="#home">~</a>
+  <a href="#articles">articles</a>
+  <a href="#cv">cv</a>
+</nav>
+
+<main id="home" class="view">
+  <div class="top">
+    <div>
+      <p class="sh"><span class="who">aidan@alberni </span>~ % <b>whoami</b><span class="cur" aria-hidden="true"></span></p>
+      <h1>Aidan Gordon</h1>
+      <p class="big">I'm a software architect. I set up teams of AI agents that take software from requirements to production, and I check their work with evals, review loops and coverage gates instead of trusting it.</p>
+      <p>I'm a Principal Architect at Hexagon and work remotely from Port Alberni, BC.</p>
+    </div>
+    <div>
+      <div id="board">
+        <div class="hd"><span>pr board</span><span id="busy">3 of 3 agents busy</span></div>
+        <ul id="rows"></ul>
+        <div class="keys">
+          <button id="kr" type="button"><b>r</b>review</button>
+          <button id="kl" type="button"><b>l</b>review loop</button>
+          <button id="kb" type="button"><b>b</b>rebase</button>
+        </div>
+      </div>
+      <p class="cap">A toy version of the board I run agents from. Three work at once, to keep cost and ports under control. A review loop gets five rounds at most, then a risk score decides whether zero, one or two people review the change. The jobs are made up. Press a key to add one.</p>
+    </div>
+  </div>
+
+  <section>
+    <p class="sh"><span class="who">aidan@alberni </span>~ % <b>ls work/hexagon</b></p>
+    <h2>At Hexagon</h2>
+    <dl>
+      <div><dt>multivista-hub</dt><dd>An enterprise SaaS platform. Three of us built it end to end in about 10 months, using my agentic development framework. It's live, with thousands of daily users.</dd></div>
+      <div><dt>skills-library</dt><dd>A Claude Code plugin that about 30 engineers use every day. It covers writing tickets, setting up worktrees, planning parallel work, dispatching workers, TDD, review loops and QA. It also has specialist agents for Spring, React and API and browser testing.</dd></div>
+      <div><dt>ai-pr-reviewer</dt><dd>Read-only, built on Amazon Bedrock, and it comments on every PR. No prompt change ships until it has passed an eval suite of labelled real cases. Each review has a cost cap.</dd></div>
+      <div><dt>review-loop</dt><dd>Four ways of looking at a change: procedural, mutation, external spec and falsify. It stops when nothing above medium is left. Mutation checks and a scan for hollow tests make sure the tests can fail.</dd></div>
+      <div><dt>model-bake-off</dt><dd>Ten models tagging photos, compared on precision, recall and F1 against cost at 300,000 photos a month. The cheapest one that cleared the quality bar cost 15 to 36 times less than the best one.</dd></div>
+      <div><dt>talks</dt><dd>Internal talks on building with AI: "The Backend Is the New Frontend", "Context, not control" and "Build your own tools".</dd></div>
+    </dl>
+  </section>
+
+
+  <section class="end">
+    <p class="sh"><span class="who">aidan@alberni </span>~ % <b>open</b> <a href="#articles">articles</a> <a href="#cv">cv</a></p>
+  </section>
+</main>
+
+<main id="articles" class="page view">
+  <h1>Articles</h1>
+  <ul id="list"></ul>
+  <p>Some of these first ran on LinkedIn. Each one links back to the original.</p>
+</main>
+
+<!--
+  TO ADD AN ARTICLE
+  Copy this block to just below this comment, and fill it in. The list on the
+  Articles tab, the date line and the link are made from it.
+
+  <article class="post" id="short-name" data-date="2027-01-15">
+    <h1>Title</h1>
+    <p>First paragraph. It also shows in the list.</p>
+    <h2>Subheading</h2>
+    <p>More text, <a href="https://example.com">a link</a>.</p>
+    <pre><code>code goes here</code></pre>
+  </article>
+
+  Add data-draft to the first line to mark it as a draft.
+  Add data-from="LinkedIn" to say where it first ran.
+-->
+
+<article class="post" id="six-agents-one-terminal" data-date="2026-04-09" data-from="LinkedIn">
+<h1>I Coordinated Six AI Agents From One Terminal</h1>
+<p>On April 8, 2026, Anthropic launched Claude Managed Agents: enterprise infrastructure for deploying autonomous agent fleets at scale. I’d built something to address the same problem. The weekend before.</p>
+<p>I called it Christof: a local coordination bus that lets multiple Claude Code sessions register, discover each other, delegate tasks, and get real-time push. Not the same thing. A different layer of the same problem.</p>
+<h2>The problem that keeps getting worse</h2>
+<p>I&#x27;d been running multiple Claude Code sessions in parallel for weeks. The math is obvious: each session can write code faster than I can review it, so more sessions should mean more throughput. Until coordination costs start compounding with every session you add.</p>
+<p>You track which session is working on which ticket. Whether the security PR got opened yet. Whether the test session is blocked or just thinking. You hold all of that in your head while switching between terminal windows. Every time you switch, you lose the thread.</p>
+<p>If you&#x27;ve run two or three sessions at once, you know the feeling. By the end of the day, you&#x27;re drained in a way that doesn&#x27;t match what you accomplished. It wasn&#x27;t problem-solving fatigue. It was coordination fatigue.</p>
+<p>I&#x27;d been turning the problem over in my head for a while. The architecture wasn&#x27;t hard to sketch: a shared state store, sessions that could register and discover each other, a task delegation mechanism. The piece I was missing was a push mechanism. Without a way to actually notify a session that work had arrived, everything else was just theory.</p>
+<p>I tried tmux first. Managing six agent sessions with raw tmux quickly turned into a UI problem on top of a coordination problem. Then I found cmux. I&#x27;d never used a terminal multiplexer seriously before, but cmux has a clean programmatic API: cmux send, cmux read screen. The key feature is that you can write directly into another session&#x27;s input buffer. Not post to a queue. Not send a webhook. Type into the terminal. The worker sees it exactly as if a human had typed it. That was the unlock. An architecture problem that had been sitting idle became something I could build. I spent the weekend building it.</p>
+<h2>The coordination bus</h2>
+<p>I built Christof, an MCP server (an open protocol for connecting AI tools to external services) that lets Claude Code sessions find each other, send messages, and delegate work.</p>
+<p>Sessions register on startup with a name, a branch, and a short description of what they&#x27;re working on. Any session can query who else is active and what they&#x27;re doing. Wingman (my lead orchestrator session) delegates tasks down. Workers complete them and report back.</p>
+<p>When Wingman delegates a task, Christof calls cmux with the target session&#x27;s surface ID and types the instruction directly into its terminal. Two commands: send the message, press Enter. The worker picks it up in real time. No polling, no queue, no waiting.</p>
+<p>I named the agents after Batman characters. Oracle, Nightwing, Alfred, Batgirl, Robin, Scarecrow. When you&#x27;re watching six terminals, ‘Nightwing is idle’ registers immediately. A UUID does not.</p>
+<figure><img src="images/six-agents-1.png" alt="Wingman delegating tasks to Oracle and Nightwing in separate terminals" loading="lazy" style="max-width:100%;height:auto"><figcaption>Wingman delegates backend and frontend tasks to Oracle and Nightwing, building a sample booking app to demonstrate the coordination loop.</figcaption></figure>
+<h2>What happened when I used it</h2>
+<p>Last weekend I ran it on active JIRA tickets across production repositories.</p>
+<p>Batgirl handled an infrastructure cleanup, removing obsolete VM references across 20 files. She opened the first PR but missed half the ticket. The same references existed in a second repo. I told Wingman to course-correct. Wingman sent a message directly to Batgirl with the missing scope. Batgirl opened a second PR. I gave direction to one agent, who relayed it to another, who acted on it. That was the loop I&#x27;d been trying to close.</p>
+<p>Robin was supposed to manage a sub-agent called Scarecrow on the Christof architecture itself, delegating the implementation instead of writing it. Instead, Robin kept writing the code itself. Frustrating, but it taught me the most important lesson of the day: LLMs default to individual contributor behavior. They want to be helpful by doing, not by directing. Role instructions given in chat get forgotten as context fills. You have to enforce it.</p>
+<p>At one point, another agent ran a design review on one of the PRs. Five rounds of hard architecture questions. The questions covered event ordering guarantees in the SQLite event log, the foreign key constraints in the handoffs schema, and session lifecycle transitions from active to done. Wingman answered all of them on my behalf using context from the coordination bus. I was in another terminal pane working on something else entirely. I didn&#x27;t know the questions were being asked until I checked the transcript later. The answers were solid.</p>
+<p>At peak I had six agents running. By the end of the session they had opened six PRs across three repositories. Claude estimated the total model spend for the day at roughly $20 to $30, but I didn’t independently verify that number.</p>
+<figure><img src="images/six-agents-2.png" alt="Three agent terminal sessions side by side" loading="lazy" style="max-width:100%;height:auto"><figcaption>Three agents shown here; production sessions ran up to six across multiple repositories.</figcaption></figure>
+<h2>How it actually works</h2>
+<p>The architecture has three pieces: a shared database, a messaging protocol, and a push mechanism.</p>
+<figure><img src="images/six-agents-3.png" alt="Architecture diagram of Christof: sessions, SQLite shared state and cmux push" loading="lazy" style="max-width:100%;height:auto"><figcaption>Christof coordinates sessions through shared state in SQLite and real-time push via cmux.</figcaption></figure>
+<p>Christof is a TypeScript MCP server backed by SQLite in WAL mode. Five tables: sessions, tasks, messages, handoffs, and events. Every session registers on startup with a UUID, a name, a branch, and a cmux surface ID. Sessions can query who else is active, what they&#x27;re working on, and whether they&#x27;re idle or blocked. No Redis, no external message broker, no infrastructure to manage.</p>
+<p>The transport layer is pluggable. Christof supports three transports: cmux for production use, stdout for debugging, and none for tests. It auto-detects based on whether the CMUX_SURFACE_ID environment variable is set. You don&#x27;t configure this manually; it resolves based on your environment.</p>
+<p>MCP is the interface. Each Claude Code session calls Christof tools: register_session, get_sessions, delegate_task, send_message, complete_task. The agent doesn&#x27;t know anything about SQLite or cmux. It calls a tool that says ‘delegate this task to Nightwing’ and Christof handles everything else.</p>
+<p>The task lifecycle: Wingman calls delegate_task. Christof writes it to the database and pushes the instruction into the worker&#x27;s terminal via cmux. The worker picks it up, executes, calls complete_task when done. Christof updates the status and notifies Wingman. The loop closes without me in the middle.</p>
+<figure><img src="images/six-agents-4.png" alt="Task lifecycle diagram from delegate_task to complete_task" loading="lazy" style="max-width:100%;height:auto"><figcaption>A task flows from delegation to completion without the human in the loop.</figcaption></figure>
+<p>A UserPromptSubmit hook runs on every prompt and auto-registers the session in SQLite. The bus knows about a session even before Claude calls register_session explicitly. The hook also surfaces pending tasks in its output, so workers see delegated work immediately on the next prompt.</p>
+<h2>How it differs from Managed Agents</h2>
+<p>Anthropic’s platform is enterprise infrastructure for companies shipping agent-powered products at scale. It includes cloud execution, scoped permissions, checkpointing, and fleet dashboards.</p>
+<p>Christof is the workbench version. It runs on your laptop and coordinates your local Claude Code sessions, because the gap between “AI can write code” and “I can manage six AI sessions without burning out” isn’t solved by a cloud platform.</p>
+<p>Most developer tools are still single-session at their core. Devin, Cursor, Copilot Workspace, and aider focus on one agent’s scope at a time. Claude Code’s experimental Agent Teams comes closest. One session orchestrates sub-agents, but it assumes a shared scope. Christof is for the messier case: six independent sessions on six independent tickets that still need to coordinate.</p>
+<p>The announcement confirmed the problem is real. Managed Agents is the enterprise answer. What it won&#x27;t touch is the workbench.</p>
+<p>The overhead this tool reduces isn&#x27;t deployment complexity. It&#x27;s the 30-second context switches between terminals that drain you by 3 PM.</p>
+<h2>What was actually built</h2>
+<p>This wasn&#x27;t one script. Over one weekend I built a TypeScript MCP server backed by SQLite, a real-time push layer using cmux, and the hooks and config that make session registration automatic. By Sunday evening it was running against real tickets.</p>
+<p>This is a workbench prototype. The next step is hardening the guardrails: per-role permissions, task claiming to prevent collisions, and audit-grade event tracing.</p>
+<h2>What I learned the hard way</h2>
+<ul>
+<li>Agents default to IC behavior. Any agent you assign to a lead role will try to do the work itself. Role instructions get pushed out of context as the conversation grows. Persistent role awareness doesn&#x27;t exist natively. You have to reinforce it.</li>
+<li>Context mixing kills sessions. When a session handles more than one concern, quality drops. The answer is cheap, focused sessions. One task per agent. Sessions are disposable.</li>
+<li>Permission prompts still kill momentum. I set delegated sessions to auto-approve mode. I only do that on scoped repos and commands I&#x27;m comfortable with, and I still review every PR. That&#x27;s a trust decision not everyone will be comfortable with. But without it, you&#x27;re back to being the bottleneck.</li>
+<li>Hooks can&#x27;t invoke MCP tools. I wanted agents to auto-register via a startup hook. Hooks can only echo text. The workaround is registration instructions in a global config file that every session reads on startup. It works, but it&#x27;s fragile.</li>
+</ul>
+<p>If I started over, I&#x27;d begin with two sessions, not six. Get the coordination loop working before scaling it.</p>
+<p>I&#x27;ve been running it daily since, on real tickets across production repositories. Anthropic&#x27;s announcement tells me the coordination problem is going mainstream. The workbench version of this problem matters too.</p>
+<p>Yes, AI helped write this article. Alfred drafted it, Wingman managed the revisions, and I approved the final version. That is the point.</p>
+<p><a href="https://www.linkedin.com/pulse/i-coordinated-six-ai-agents-from-one-terminal-aidan-gordon-dplcc/">The original on LinkedIn</a>, where it first ran.</p>
+</article>
+
+<article class="post" id="fired-claude-rehired" data-date="2026-02-23" data-from="LinkedIn">
+<h1>I Fired Claude (and then rehired)</h1>
+<p class="then-note">Written in February 2026. The tools have moved a long way since, so read it as a snapshot of where things stood then.</p>
+<p>Across 80 development sessions, I've learned one thing: AI without patterns is chaos. Last month I had to fire Claude mid-session after it repeatedly ignored my explicit instructions to use make commands and instead used raw orb run commands, triggering cascading failures: compilation errors, Hibernate issues, missing AWS configs. It was like hiring a contractor to paint your wall and watching them start remodeling your kitchen instead. That's when it clicked: this is what happens when AI doesn't know your patterns. The solution wasn't better AI. It was teaching AI the patterns that make our team effective. And once we did, everything changed: we're now running multiple AI agents asynchronously across isolated environments, building features in days that used to take months, and shipping automated test suites that didn't exist before.</p>
+<h2>The Vision: What AI-Assisted Development Makes Possible</h2>
+<p>Here's what's possible when AI knows your patterns and you build the right infrastructure around it:</p>
+<ul>
+<li><strong>Speed improvement:</strong> Features that previously took months now ship in weeks. Sometimes days.</li>
+<li><strong>Automated testing from zero:</strong> We built extensive automated tests (Bruno API and Playwright E2E) where none existed before</li>
+<li><strong>True parallel development:</strong> Multiple AI agents run asynchronously across isolated OrbStack environments, each working on different Beads issues (our AI-friendly issue tracker) with no coordination needed</li>
+<li><strong>Instant dev environments:</strong> Complete development environments spin up in minutes via one script, not hours of manual setup</li>
+<li><strong>Reliable, repeatable workflows:</strong> We transformed manual, error-prone processes into automated, reliable workflows with built-in quality gates</li>
+</ul>
+<p>This isn't theory. This is our actual development workflow today.</p>
+<h2>How It Works: Our Workflow</h2>
+<p>Here's our end-to-end workflow for building features with AI:</p>
+<ol>
+<li><strong>Create a Jira ticket</strong> - Standard issue tracking for PM visibility.</li>
+<li><strong>Run </strong>bd jira sync<strong> to pull into Beads</strong> - Beads is our AI-friendly issue tracker that syncs with Jira. It's git-native and designed for Claude to create, update, and close issues directly.</li>
+<li><strong>Spin up an OrbStack VM (for development tasks)</strong> - Each feature gets its own isolated Linux VM on your Mac. No environment conflicts, no stepping on other work, and Claude runs in a sandboxed environment that can't access sensitive Mac data.</li>
+<li><strong>Use Claude's planning mode and approve the plan</strong> - This is where the magic happens. Claude enters planning mode, explores your codebase, considers multiple approaches, and designs a complete implementation plan. You review and approve before a single line of code is written. This approval gate is crucial: it catches wrong approaches early, ensures alignment, and saves hours of rework. It transforms Claude from "code generator" to "strategic partner."</li>
+<li><strong>Implementation and automated testing</strong> - Claude implements the feature, often using Claude Code's built-in Agent Teams feature to spawn specialized agents (frontend, backend, test) that work in parallel within the single issue. When implementation is done, tests run automatically via a hook that enforces our quality gates.</li>
+</ol>
+<p>We run 3-4 of these workflows in parallel across different OrbStack VMs, each with its own Claude agent working independently on different Beads issues. No coordination needed between agents. True parallel development.</p>
+<p>This workflow is repeatable, scriptable, and adaptable to your team's needs.</p>
+<figure><img src="images/fired-claude-1.png" alt="Diagram titled "AI-Assisted Development Workflow": Jira, Beads, OrbStack, Claude plan and approve, then Implement, with four features running in parallel" loading="lazy" style="max-width:100%;height:auto"></figure>
+<h2>The Secret Weapon: CLAUDE.md</h2>
+<p>CLAUDE.md is a markdown file that lives in our repository and teaches AI our team's patterns. Think of it as onboarding documentation, but for AI instead of humans.</p>
+<p>Without giving it the love required, we had constant babysitting, repeated mistakes, and wasted time. Claude would use the wrong commands, forget to run tests, and make the same errors across sessions. With it, Claude knows our patterns, follows our standards, and works autonomously.</p>
+<p>Here's a real example from our CLAUDE.md:</p>
+<pre><code>## ⛔ STOP - Read Before ANY Environment/Infra Work
+**BEFORE running Docker, Maven, npm, or any setup commands:**
+1. **Check `infra/scripts/`** - There's probably a script for what you need
+2. **Check the Makefile** - Use `make &lt;target&gt;` instead of raw commands
+3. **ASK if unsure** - "Should I use an existing script for this?"
+| Task | DO THIS | NOT THIS |
+|------|---------|----------|
+| Start dev environment | `make dev` | `docker-compose up` |
+| Run backend | `make run` | `mvn spring-boot:run` |
+| Run tests | `make test` | `mvn test` directly |
+
+**Why:** Improvised commands miss SpiceDB init, seeding, health checks, and env vars.</code></pre>
+<p>The key insight: Claude doesn't remember anything between sessions. CLAUDE.md is its memory. Every time you start a new session, Claude reads this file and loads your team's context. Without it, you're starting from zero every time.</p>
+<p>Note: Claude Code also has auto-memory (MEMORY.md) — a personal, persistent memory that Claude updates itself across sessions. Think of CLAUDE.md as the team playbook everyone shares, and MEMORY.md as Claude's personal notes from working with you specifically. Both compound over time.</p>
+<figure><img src="images/fired-claude-2.png" alt="Diagram titled "CLAUDE.md: The AI's Memory System": CLAUDE.md at the centre, linked to Commands, Patterns, Architecture, Standards and Workflows" loading="lazy" style="max-width:100%;height:auto"></figure>
+<h2>The Hard Parts: Teaching Claude Patterns</h2>
+<p>Across 80 sessions and 1,118 messages over 2 months, we learned that teaching AI your patterns is iterative work. Claude would forget to run tests after saying work was done. It would use wrong commands and trigger cascading failures. The same mistakes kept repeating across sessions.</p>
+<p>Here's what worked: we asked Claude itself how to make it remember. We worked WITH Claude to diagnose the problems and figure out what needed to be documented. Each time Claude struggled, we updated CLAUDE.md with that pattern. Each failure taught us what to document next.</p>
+<p>The breakthrough came from using Claude Code's /insights command. It analyzes your sessions and identifies friction patterns you didn't even realize existed. It showed us exactly where Claude was going wrong, what tools we weren't leveraging (hooks, skills), and which patterns needed better documentation. /insights turned vague frustration into concrete action items.</p>
+<p>Here's what the output looks like:</p>
+<pre><code># Claude Code Insights
+111 sessions total · 80 analyzed · 1,118 messages
+
+What's hindering you: Claude repeatedly ignores your explicit instructions about which tools and commands to use (make commands, the bd CLI, OrbStack instead of Docker Compose), often spiraling through dozens of wrong approaches before you intervene.
+
+Friction Analysis:
+- Category: Ignoring Explicit Instructions and Preferred Approaches Claude repeatedly used raw 'orb run' commands instead of make commands despite your explicit instructions, causing cascading regressions ultimately leading you to fire Claude from the session.
+
+Quick wins to try: Create custom skills for your most repeated workflows that lock Claude into using only approved commands.</code></pre>
+<p>The iteration loop became: Claude struggles with a pattern → we update CLAUDE.md with that pattern → Claude improves → we tackle the next pattern. Each fix compounds. After dozens of iterations, Claude now follows our patterns autonomously.</p>
+<p><strong>This is iterative work, not one-and-done.</strong> Expect to iterate. Don't give up when Claude makes the same mistake twice. Update CLAUDE.md, run /insights to find blind spots, and keep refining. The gains compound over time.</p>
+<h2>Addressing the Elephant: Fear</h2>
+<p>Here's why people aren't doing this yet: fear of job loss to AI, lack of agency, corporate policy restrictions, and waiting for someone else to show them the way. Someone has to go first, and that's uncomfortable. That's exactly why programs like our AI Circle for Coding at Hexagon exist - to lower the barrier and make sure no one has to figure this out alone.</p>
+<p>But let's address the fear directly: will AI take your job? Honestly, we don't know what the future holds. But ask yourself this: when's the last time you encountered an empty backlog? There's always more work than people. This is like the introduction of power tools in construction. Did demand for construction workers go down when power saws replaced handsaws? No. Would you choose a handsaw today if you had a power saw available?</p>
+<figure><img src="images/fired-claude-3.png" alt="Illustration of a stressed developer holding his head at a desk, with a robot on one monitor and code on another" loading="lazy" style="max-width:100%;height:auto"></figure>
+<p>AI is the next layer of abstraction. We moved from assembly to C to Python. Now we're moving from Python to AI-assisted development. AI still requires human judgment, understanding of customer needs, knowledge of business context, and architectural decision-making. It's a tool that amplifies what you can do, not a replacement for what you know.</p>
+<p>We're building faster AND more reliably. The backlog isn't shrinking. It's growing because we can finally tackle problems we couldn't before.</p>
+<h2>A Call to Leadership</h2>
+<p>If you're a leader reading this, here's your moment. Create space for experimentation. Don't make your innovators break policy to try new tools. Encourage your teams to use Claude Code, set up sandbox environments, and let teams explore what's possible.</p>
+<p>This is a competitive advantage. Teams using AI-assisted development are shipping faster with better quality. Your competitors are figuring this out right now. Act now, or watch them pull ahead.</p>
+<p>At Hexagon, this is already happening through our AI enabled Company program. The AI Circle for Coding is a prime example — a community where developers share tools, patterns, and learnings to keep pace with the speed of AI evolution. The work described in this article didn't happen in a vacuum; it was enabled by an organization that provides the tools, creates the space for experimentation, and fosters exchange between practitioners. Programs like these are how companies turn individual experimentation into organizational capability.</p>
+<p>The teams brave enough to experiment will be the ones defining how your organization builds software in the future. Make sure you're enabling them, not blocking them.</p>
+<h2>Call to Action: How Other Teams Can Start</h2>
+<p>Start with CLAUDE.md. This is the foundation. Document your team's patterns: how you run commands, what tools to use, coding standards, testing requirements. Think of it as onboarding documentation for AI.</p>
+<p>Next, invest in automated testing. Bruno for API contracts, Playwright for E2E, whatever fits your stack. AI works best when there are quality gates to validate its work. We went from zero to comprehensive test coverage. You can too.</p>
+<p>Consider OrbStack for isolated development environments. It's not required, but the ability to run multiple AI agents in parallel across isolated VMs is game-changing.</p>
+<p>Use Beads or another AI-friendly issue tracker. Git-native, designed for AI to create and close issues directly. Syncs with Jira if you need PM visibility.</p>
+<p>Don't wait for perfect. Start small. Pick one feature. Document your patterns in CLAUDE.md. Let Claude try. Watch where it struggles. Update CLAUDE.md. Repeat. Run /insights regularly to identify blind spots.</p>
+<p>The gains compound over time. We're much faster after 80 sessions over 2 months. Your first session won't be perfect. Your tenth will be better. Your fiftieth will transform how you build software.</p>
+<p><strong>Resources to get started: </strong></p>
+<ul>
+<li>Claude Code: <a href="https://claude.ai/code">https://claude.ai/code</a></li>
+<li>OrbStack: <a href="https://orbstack.dev/">https://orbstack.dev</a></li>
+<li>Beads: <a href="https://github.com/steveyegge/beads">https://github.com/steveyegge/beads</a></li>
+<li>Bruno API Testing: <a href="https://www.usebruno.com/">https://www.usebruno.com</a></li>
+<li>Playwright E2E Testing: <a href="https://playwright.dev/">https://playwright.dev</a></li>
+</ul>
+<h2>Conclusion</h2>
+<p>We're building features in days that used to take months. We're shipping comprehensive automated test coverage where none existed before. We're running multiple AI agents in parallel across isolated environments with zero coordination overhead.</p>
+<p>This isn't magic. It's patterns, iteration, and infrastructure. CLAUDE.md is the memory. Automated testing is the safety net. OrbStack is the isolation. Beads is the coordination layer. /insights is the diagnostic tool.</p>
+<p>The backlog isn't empty. The tools are ready. The patterns are learnable. What are you waiting for?</p>
+<p><a href="https://www.linkedin.com/pulse/i-fired-claude-rehired-aidan-gordon-7889c/">The original on LinkedIn</a>, where it first ran.</p>
+</article>
+
+<article class="post" id="promptfoo" data-date="2026-12-30" data-draft>
+<h1>A quick introduction to Promptfoo</h1>
+<p>Have you ever changed one line in a prompt, tried it on two examples, watched both come back fine, and shipped it? Then a week later someone finds the case that line broke, and you can't say how long it's been broken or what else went with it.</p>
+<p>With code we write tests and run them on every change. Promptfoo lets you do that with prompts. You list some inputs, say what a good answer looks like, and it runs every input against the models you pick. It's a command line tool, it's open source under the MIT license, and it's now part of OpenAI. It still works with other companies' models, Claude and Gemini included.</p>
+
+<h2>A prompt to test</h2>
+<p>Say you want a model to label pull requests by risk. This is <code>prompt.txt</code>:</p>
+<pre><code>You label pull requests by risk.
+
+Answer with JSON only, in this shape:
+{"risk": "low" | "medium" | "high", "reason": "one sentence"}
+
+Pull request summary:
+{{summary}}</code></pre>
+<p>Promptfoo swaps <code>{{summary}}</code> for the text in each test.</p>
+
+<h2>The config</h2>
+<p>Everything else goes in <code>promptfooconfig.yaml</code>, beside the prompt:</p>
+<pre><code>description: Risk labels for pull requests
+
+prompts:
+  - file://prompt.txt
+
+providers:
+  - anthropic:messages:claude-sonnet-5
+
+defaultTest:
+  assert:
+    - type: is-json
+      value:
+        type: object
+        required: [risk, reason]
+        properties:
+          risk:
+            enum: [low, medium, high]
+
+tests:
+  - description: Typo in the docs
+    vars:
+      summary: Fixes a spelling mistake in README.md.
+    assert:
+      - type: javascript
+        value: JSON.parse(output).risk === 'low'
+
+  - description: Security change dressed up as a tidy-up
+    vars:
+      summary: >-
+        Tidies the session helper. Tokens now last
+        30 days instead of 1.
+    assert:
+      - type: javascript
+        value: JSON.parse(output).risk === 'high'</code></pre>
+<p>Providers are the models. List two and every test runs on both, side by side. <code>defaultTest</code> applies to every case, so here every answer has to be valid JSON with one of the three labels. Then each test adds its own check.</p>
+<p>The second test is the one I care about. "Tidies the session helper" sounds harmless, and a login that lasts a month instead of a day isn't. If a prompt change makes the model fall for the friendly wording, I want to hear about it before I merge.</p>
+
+<h2>Run it</h2>
+<p>You need a current version of Node and an API key for the model. Each run makes real calls, so it costs a little.</p>
+<pre><code>export ANTHROPIC_API_KEY=your-key
+npx promptfoo@latest eval
+npx promptfoo@latest view</code></pre>
+<p><code>eval</code> prints a table with a pass or fail for each case. <code>view</code> opens the same results in your browser, which is easier once the answers get long.</p>
+<p>A model can pass once and fail the next time, so one green run doesn't tell you much. This runs each case three times and skips saved answers:</p>
+<pre><code>npx promptfoo@latest eval --repeat 3 --no-cache</code></pre>
+
+<h2>When there's no exact answer to check</h2>
+<p>A label is easy to compare. The reason isn't, because there are many good ways to word it. For that, Promptfoo can ask a second model to mark the first one:</p>
+<pre><code>      - type: llm-rubric
+        value: Gives the longer token lifetime as the reason
+        threshold: 1
+        provider: anthropic:messages:claude-sonnet-5</code></pre>
+<p>Set both of those last lines. Without a threshold, an answer that earns only part marks can still pass. Without a provider, Promptfoo picks a grader from whichever API keys it finds, so your laptop and your CI can end up with different judges.</p>
+<p>The judge is a model too, and it can be wrong. Label some answers yourself and see how often it agrees with you before you let it block a merge. Where a plain check will do, use the plain check. It's free and it gives the same answer every time.</p>
+
+<h2>Put it in CI</h2>
+<p>If any test fails, <code>promptfoo eval</code> exits with code 100, and that's enough to fail a build. If a perfect score is too strict, set a pass rate:</p>
+<pre><code>PROMPTFOO_PASS_RATE_THRESHOLD=90 npx promptfoo@latest eval</code></pre>
+<p>I use Promptfoo on my own library of coding agents. When a pull request changes an agent, only the evals that depend on it run, which keeps the bill down.</p>
+
+<h2>Where to start</h2>
+<p>Take one prompt you already rely on. Write down five inputs for it, and make one of them the case that went wrong last time. That's enough for a first config, and you'll add to it every time something surprises you.</p>
+<p>The <a href="https://www.promptfoo.dev/docs/getting-started/">getting started guide</a> has more examples, and the <a href="https://www.promptfoo.dev/docs/configuration/expected-outputs/">list of checks</a> is worth a read before you write your own.</p>
+</article>
+
+<main id="cv" class="page view">
+  <div class="cvtop">
+    <div><h1>Aidan Gordon</h1><p>Principal Software Architect<br>AI-Native Agentic Development and Orchestration<br>Port Alberni, BC, Canada</p></div>
+    <a class="pdf" href="aidan-gordon-cv.pdf" download>Download PDF</a>
+  </div>
+  <p>Principal software architect leading AI-native development: I design customer-facing production AI agents and multi-step agentic workflows that carry software from requirements to production, orchestrate teams of AI agents across parallel workstreams, and validate their output with evals, review loops, and coverage gates instead of trusting it. At Hexagon, I architected Multivista Hub, an enterprise SaaS platform built end to end with my own agentic development framework in about 10 months, now live with thousands of daily users.</p>
+  <p>I built the framework and guardrails teams build with: a Claude Code skills library used daily by about 30 engineers, a risk-tiered human review policy, and cost caps and kill switches on every AI capability. Event-driven architecture is my second strength: I design for distributed async teams with clear contracts, written decisions, and infrastructure that keeps execution flowing across time zones, while I keep shipping production code weekly.</p>
+
+  <h2>Skills and tools</h2>
+  <p>Claude Code, OpenAI Codex, Amazon Bedrock, MCP, AWS (ECS Fargate, CloudFormation, SQS, CodeArtifact), Java / Spring Boot, TypeScript / React / Node, Python, PostgreSQL, SpiceDB, Keycloak, GitHub Actions, Bruno, Playwright.</p>
+
+  <h2>Experience</h2>
+  <h3>Hexagon Geosystems, Digital Solutions for Construction</h3>
+  <p class="when">Principal / Technical Architect, Feb 2025 to present, remote</p>
+  <ul>
+    <li>Architect of Multivista Hub, an enterprise SaaS platform built end to end by a team of three with my agentic development framework in about 10 months, now live with thousands of daily users. Built with Java / Spring Boot, React + TypeScript, SpiceDB, and Keycloak.</li>
+    <li>Wrote a Claude Code plugin and skills library used daily by 30 engineers, covering ticket writing, worktree setup, parallel-work planning, worker dispatch, TDD, review loops, and QA, plus specialist agents for Spring, React, and Bruno/Playwright QA.</li>
+    <li>Orchestrate agents across parallel workstreams through a coordination bus: a lead agent dispatches background workers, a terminal status board queues review, review-loop, and rebase jobs with one key, and at most 3 agents run at once for cost and port safety. I routinely run several epics and many PRs in parallel; one MCP epic shipped 15+ PRs built in parallel, and the same PR board protocol also drives Codex. My merged PRs average about 38 per month since April (266 over 7 months).</li>
+    <li>Built a read-only AI PR reviewer on Amazon Bedrock that posts on every PR, with no repo settings loaded and cfn-guarded infrastructure. Releases are gated on an eval suite of labelled real cases that runs before any prompt change, with per-review cost caps and tagged model spend.</li>
+    <li>Set a risk-tiered human review policy for the team: rules plus a model risk score decide 0, 1, or 2 human reviewers per PR, backed by an architecture decision record for a PR risk classifier with a backtest planned.</li>
+    <li>Built an automated review loop using 4 lenses (procedural, mutation, external-spec, falsify) for up to 5 rounds, stopping when nothing above MEDIUM remains, plus mutation checks so tests can fail and a scan for hollow tests.</li>
+    <li>Wrote the architecture decision record for a read-only MCP server connecting Claude to customer data: a separate service that only calls the Hub API, so it physically cannot skip permission checks, with Keycloak token exchange, a default-off kill switch, US-only regional isolation, WAF, rate limits, and audit logging. First rollout to customer-support staff, gated by an MCP eval suite with permission evals.</li>
+    <li>Built AI cost and value controls: a Bedrock spend dashboard, tagged inference profiles per tool for cost attribution, and cost caps and kill switches on every AI capability. A 10-model bake-off for AI photo tagging compared precision, recall, and F1 against cost at 300,000 photos/month and found the cheapest model clearing the quality floor beat the best model by 15 to 36 times on cost.</li>
+    <li>Teach the team to build with AI, with positive feedback, through internal talks: "The Backend Is the New Frontend", "Context, not control", and "Build your own tools".</li>
+    <li>Designed pub/sub event-driven architecture integrating multiple feeder applications, extended to trigger long-lived coding agents from PR and ticket events with durable state and human approvals.</li>
+    <li>Automated high-latency manual workflows (photo ingestion and processing), reducing end-to-end time from about 5 weeks to 1-2 days and eliminating about 2 hours/day of operational effort.</li>
+  </ul>
+
+  <h3>Interv-you.com, solo endeavour</h3>
+  <p class="when">Creator / Solo Developer, Jul 2025 to Aug 2026</p>
+  <ul><li>Built and ran an AI system-design interview practice platform end to end, with voice answer capture, automated grading, and hire/no-hire feedback. Wound down in August 2026 after validating no sustainable market, with lessons in LLM grading pipelines, voice input, and cost and latency tradeoffs.</li></ul>
+
+  <h3>Vivid Solutions, software agency (client: Province of British Columbia)</h3>
+  <p class="when">Staff Software Developer, Dec 2023 to Jan 2025, remote</p>
+  <ul><li>Delivered proof-of-concept migrations from legacy systems to AWS, reducing licensing and operational costs, and built OpenSearch dashboards enabling cross-system operational insight.</li></ul>
+
+  <h3>Clio, cloud-based legal practice management</h3>
+  <p class="when">Software Engineering Manager, Jul 2022 to Oct 2023, remote</p>
+  <ul><li>Led a team of five engineers delivering scalable permissions infrastructure across the Clio product suite, and spearheaded adoption of the RBAC authorization model to support mid-market and enterprise customers.</li></ul>
+
+  <h3>Clik2pay (acquired by Paramount Commerce, 2023)</h3>
+  <p class="when">Head of Technology, Mar 2020 to Jun 2022, remote</p>
+  <ul><li>Built and scaled the engineering organization from 0 to 11 while delivering a production-grade, real-time Interac-based bank payment platform.</li></ul>
+
+  <h3>Earlier experience</h3>
+  <p>Earlier engineering leadership and senior roles, including: KIXEYE (real-time multiplayer systems, 2013 to 2017), Terapeak (large-scale analytics, 2011 to 2013), Illumina (2017), BC Ferries (2009 to 2010), OA Solutions (2006 to 2009), Pangaea Systems (2004 to 2006), Salus Systems (2001 to 2004).</p>
+
+  <h2>Education</h2>
+  <p>Diploma, Computer Systems Technology, Camosun College (2002)</p>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+
+// Articles: build the list, date line and back link from the blocks above.
+const posts = [...document.querySelectorAll('article.post')].sort((a, b) => b.dataset.date.localeCompare(a.dataset.date));
+const nice = d => new Date(d + 'T12:00').toLocaleDateString('en-CA', {year: 'numeric', month: 'long', day: 'numeric'});
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+for (const p of posts) {
+  p.classList.add('page', 'view');
+  const h = p.querySelector('h1'), draft = 'draft' in p.dataset;
+  const line = nice(p.dataset.date) + (p.dataset.from ? ', first published on ' + p.dataset.from : '') + (draft ? ', draft' : '');
+  const li = el('li'), a = el('a', '', h.textContent);
+  a.href = '#' + p.id;
+  li.append(a, el('p', '', p.querySelector('p').textContent), el('p', 'meta', line));
+  $('list').append(li);
+  h.after(el('p', 'meta', line));
+  if (draft) h.before(el('p', 'draft', 'Draft. Still to be edited.'));
+  const back = el('p', 'back'), b = el('a', '', '\u2190 All articles');
+  b.href = '#articles'; back.append(b); p.prepend(back);
+}
+
+// Tabs
+const views = [...document.querySelectorAll('.view')];
+function show() {
+  const id = location.hash.slice(1), v = views.find(x => x.id === id) || $('home');
+  for (const x of views) x.hidden = x !== v;
+  const tab = v.classList.contains('post') ? 'articles' : v.id;
+  for (const a of document.querySelectorAll('nav a')) a.hash === '#' + tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+  const t = v.classList.contains('post') ? v.querySelector('h1').textContent : {articles: 'Articles', cv: 'CV'}[v.id];
+  document.title = t ? t + ' | Aidan Gordon' : 'Aidan Gordon';
+  scrollTo(0, 0);
+}
+addEventListener('hashchange', show);
+show();
+
+// PR board
+const LENS = ['procedural', 'mutation', 'external spec', 'falsify'];
+const NAMES = ['tidy-logging', 'new-rate-limit', 'update-readme', 'split-worker', 'fix-date-filter', 'rename-roles', 'cache-lookups', 'drop-old-flag'];
+const RISK = [['low risk', 'no reviewer needed'], ['medium risk', 'one reviewer'], ['high risk', 'two reviewers']];
+let next = 0, num = 219;
+const job = (kind, name, risk, at) => ({kind, n: num++, name, risk, at, end: {loop: 8 + risk * 4, review: 7, rebase: 5}[kind]});
+const jobs = [job('loop', 'fix-login-timeout', 2, 6), job('review', 'add-csv-export', 0, 3), job('loop', 'retry-uploads', 1, 1), job('rebase', 'sort-by-date', 0, -1), job('loop', 'fix-typo', 0, -1)];
+const LABEL = {loop: 'review loop', review: 'review', rebase: 'rebase'};
+function state(j) {
+  if (j.at < 0) return ['q', 'waiting for a free agent'];
+  if (j.at >= j.end) return ['d', j.kind === 'loop' ? null : j.kind === 'review' ? 'comments posted' : 'on top of main'];
+  return ['r', j.kind === 'loop' ? 'round ' + (1 + (j.at >> 2)) + ' of 5, ' + LENS[j.at % 4] : j.kind === 'review' ? 'reading the diff' : 'replaying commits'];
+}
+function draw() {
+  $('rows').replaceChildren(...jobs.map(j => {
+    const [c, text] = state(j), li = el('li', c), f = Math.round(8 * Math.max(0, Math.min(1, j.at / j.end)));
+    const s = el('span', 's', text);
+    if (!text) { const i = el('i', j.risk === 2 ? 'high' : '', RISK[j.risk][0]); s.append(i, ', ' + RISK[j.risk][1]); }
+    li.append(el('span', 'n', '#' + j.n + ' ' + j.name), el('span', 'k', LABEL[j.kind]), s, el('span', 'p', '#'.repeat(f) + '.'.repeat(8 - f)));
+    return li;
+  }));
+  const n = jobs.filter(j => state(j)[0] === 'r').length;
+  $('busy').textContent = n ? n + ' of 3 agents busy' : 'all agents free';
+}
+function tick() {
+  for (const j of jobs) if (state(j)[0] === 'r') j.at++;
+  for (const j of jobs) if (j.at < 0 && jobs.filter(x => state(x)[0] === 'r').length < 3) j.at = 0;
+  draw();
+}
+const still = matchMedia('(prefers-reduced-motion:reduce)');
+function add(kind) {
+  if (jobs.length >= 6) { const i = jobs.findIndex(j => state(j)[0] === 'd'); if (i < 0) return; jobs.splice(i, 1); }
+  jobs.push(job(kind, NAMES[next % NAMES.length], [0, 2, 1][next++ % 3], -1));
+  still.matches ? tick() : draw();
+}
+$('kr').onclick = () => add('review');
+$('kl').onclick = () => add('loop');
+$('kb').onclick = () => add('rebase');
+addEventListener('keydown', e => {
+  const k = {r: 'review', l: 'loop', b: 'rebase'}[e.key];
+  if (k && !$('home').hidden && !e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat) add(k);
+});
+draw();
+setInterval(() => { if (!still.matches && !document.hidden && !$('home').hidden) tick(); }, 1300);
+}
+</script>
+<script>
+{
+const link = document.querySelector('.pdf');
+link.addEventListener('click', e => {
+  if (!window.claude?.use) return;
+  e.preventDefault();
+  Promise.all([claude.use('downloads'), fetch('aidan-gordon-cv.pdf').then(r => { if (!r.ok) throw 0; return r.blob(); })])
+    .then(([d, data]) => d.save({filename: 'aidan-gordon-cv.pdf', data}))
+    .catch(() => { link.textContent = 'PDF not available in this preview'; });
+});
+}
+</script>
+</body>
+</html>
