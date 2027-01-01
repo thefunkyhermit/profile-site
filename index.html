@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Aidan Gordon</title>
-<meta name="claude:search" content="Personal portfolio website of a software developer who works on AI orchestration. Three tabs: a green terminal-style front page with a small PR board you can queue jobs on, an articles list with a draft introduction to Promptfoo, and a CV with a PDF download.">
+<meta name="claude:search" content="Personal portfolio website of a software developer who works on AI orchestration. Three tabs: a green terminal-style front page, an articles list with a draft introduction to Promptfoo, and a CV with a PDF download.">
 <meta name="description" content="Aidan Gordon, software developer who also does architecture work. AI orchestration, agent tooling, articles and CV.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
@@ -31,7 +31,7 @@ nav a[href="#home"][aria-current]{background:var(--g);color:var(--pale)}
 .cur{display:inline-block;width:.6em;height:1.15em;background:var(--gold);vertical-align:-.2em;margin-left:.15em;animation:blink 1.1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 h1{font-size:clamp(34px,5.4vw,50px);line-height:1.08;margin:0 0 18px;letter-spacing:-.02em}
-.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,5vw,72px);align-items:start}
+.top{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start}
 .top>div>p:not(.sh,.cap){margin:0 0 1em;max-width:46ch}
 .top .big{font-size:19px;line-height:1.55}
 #board{background:var(--deep);padding:16px 18px 18px;font-size:14px;line-height:1.5}
@@ -109,18 +109,6 @@ pre code{font-size:inherit}
       <h1>Aidan Gordon</h1>
       <p class="big">I'm a software developer working at the staff-to-principal level, presently operating as an architect at Hexagon. I've spent years leading engineering teams, and now I build the AI agents that multiply what those teams can do. They take software from requirements to production, and I check their work with evals, review loops and coverage gates instead of trusting it.</p>
       <p>I work remotely from Port Alberni, BC.</p>
-    </div>
-    <div>
-      <div id="board">
-        <div class="hd"><span>pr board</span><span id="busy">3 of 3 agents busy</span></div>
-        <ul id="rows"></ul>
-        <div class="keys">
-          <button id="kr" type="button"><b>r</b>review</button>
-          <button id="kl" type="button"><b>l</b>review loop</button>
-          <button id="kb" type="button"><b>b</b>rebase</button>
-        </div>
-      </div>
-      <p class="cap">A toy version of the board I run agents from. Three work at once, to keep cost and ports under control. A review loop gets five rounds at most, then a risk score decides whether zero, one or two people review the change. The jobs are made up. Press a key to add one.</p>
     </div>
   </div>
 
@@ -484,50 +472,6 @@ function show() {
 addEventListener('hashchange', show);
 show();
 
-// PR board
-const LENS = ['procedural', 'mutation', 'external spec', 'falsify'];
-const NAMES = ['tidy-logging', 'new-rate-limit', 'update-readme', 'split-worker', 'fix-date-filter', 'rename-roles', 'cache-lookups', 'drop-old-flag'];
-const RISK = [['low risk', 'no reviewer needed'], ['medium risk', 'one reviewer'], ['high risk', 'two reviewers']];
-let next = 0, num = 219;
-const job = (kind, name, risk, at) => ({kind, n: num++, name, risk, at, end: {loop: 8 + risk * 4, review: 7, rebase: 5}[kind]});
-const jobs = [job('loop', 'fix-login-timeout', 2, 6), job('review', 'add-csv-export', 0, 3), job('loop', 'retry-uploads', 1, 1), job('rebase', 'sort-by-date', 0, -1), job('loop', 'fix-typo', 0, -1)];
-const LABEL = {loop: 'review loop', review: 'review', rebase: 'rebase'};
-function state(j) {
-  if (j.at < 0) return ['q', 'waiting for a free agent'];
-  if (j.at >= j.end) return ['d', j.kind === 'loop' ? null : j.kind === 'review' ? 'comments posted' : 'on top of main'];
-  return ['r', j.kind === 'loop' ? 'round ' + (1 + (j.at >> 2)) + ' of 5, ' + LENS[j.at % 4] : j.kind === 'review' ? 'reading the diff' : 'replaying commits'];
-}
-function draw() {
-  $('rows').replaceChildren(...jobs.map(j => {
-    const [c, text] = state(j), li = el('li', c), f = Math.round(8 * Math.max(0, Math.min(1, j.at / j.end)));
-    const s = el('span', 's', text);
-    if (!text) { const i = el('i', j.risk === 2 ? 'high' : '', RISK[j.risk][0]); s.append(i, ', ' + RISK[j.risk][1]); }
-    li.append(el('span', 'n', '#' + j.n + ' ' + j.name), el('span', 'k', LABEL[j.kind]), s, el('span', 'p', '#'.repeat(f) + '.'.repeat(8 - f)));
-    return li;
-  }));
-  const n = jobs.filter(j => state(j)[0] === 'r').length;
-  $('busy').textContent = n ? n + ' of 3 agents busy' : 'all agents free';
-}
-function tick() {
-  for (const j of jobs) if (state(j)[0] === 'r') j.at++;
-  for (const j of jobs) if (j.at < 0 && jobs.filter(x => state(x)[0] === 'r').length < 3) j.at = 0;
-  draw();
-}
-const still = matchMedia('(prefers-reduced-motion:reduce)');
-function add(kind) {
-  if (jobs.length >= 6) { const i = jobs.findIndex(j => state(j)[0] === 'd'); if (i < 0) return; jobs.splice(i, 1); }
-  jobs.push(job(kind, NAMES[next % NAMES.length], [0, 2, 1][next++ % 3], -1));
-  still.matches ? tick() : draw();
-}
-$('kr').onclick = () => add('review');
-$('kl').onclick = () => add('loop');
-$('kb').onclick = () => add('rebase');
-addEventListener('keydown', e => {
-  const k = {r: 'review', l: 'loop', b: 'rebase'}[e.key];
-  if (k && !$('home').hidden && !e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat) add(k);
-});
-draw();
-setInterval(() => { if (!still.matches && !document.hidden && !$('home').hidden) tick(); }, 1300);
 }
 </script>
 <script>
