@@ -313,14 +313,14 @@ Pull request summary:
 <p>Promptfoo swaps <code>{{summary}}</code> for the text in each test.</p>
 
 <h2>The config</h2>
-<p>Everything else goes in <code>promptfooconfig.yaml</code>, beside the prompt:</p>
+<p>Everything else goes in <code>promptfooconfig.yaml</code>. Save it in the same folder as <code>prompt.txt</code>, and run the commands below from that folder:</p>
 <pre><code>description: Risk labels for pull requests
 
 prompts:
   - file://prompt.txt
 
 providers:
-  - anthropic:messages:claude-sonnet-5-6
+  - anthropic:messages:claude-sonnet-5-5
 
 defaultTest:
   assert:
@@ -352,7 +352,7 @@ tests:
 <p>The second test is the one I care about. "Tidies the session helper" sounds harmless, and a login that lasts a month instead of a day isn't. If a prompt change makes the model fall for the friendly wording, I want to hear about it before I merge.</p>
 
 <h2>Run it</h2>
-<p>You need a current version of Node and an API key for the model. Each run makes real calls, so it costs a little. The commands pin a version so a new release can't change your results without you noticing. Bump it on purpose when you want to.</p>
+<p>You need Node 22.22.2 or later (or 24.15 or later) and an API key for the model. Each run makes real calls, so it costs a little. The commands pin a version so a new release can't change your results without you noticing. Bump it on purpose when you want to.</p>
 <pre><code>export ANTHROPIC_API_KEY=your-key
 npx promptfoo@0.128.0 eval
 npx promptfoo@0.128.0 view</code></pre>
@@ -361,17 +361,18 @@ npx promptfoo@0.128.0 view</code></pre>
 <pre><code>npx promptfoo@0.128.0 eval --repeat 3 --no-cache</code></pre>
 
 <h2>When there's no exact answer to check</h2>
-<p>A label is easy to compare. The reason isn't, because there are many good ways to word it. For that, Promptfoo can ask a second model to mark the first one:</p>
+<p>A label is easy to compare. The reason isn't, because there are many good ways to word it. For that, Promptfoo can ask a second model to mark the first one. Add these lines under the second test's <code>assert:</code>, below its javascript check:</p>
 <pre><code>      - type: llm-rubric
         value: Gives the longer token lifetime as the reason
         threshold: 1
-        provider: anthropic:messages:claude-sonnet-5-6</code></pre>
+        provider: anthropic:messages:claude-sonnet-5-5</code></pre>
 <p>Set both of those last lines. Without a threshold, an answer that earns only part marks can still pass. Without a provider, Promptfoo picks a grader from whichever API keys it finds, so your laptop and your CI can end up with different judges.</p>
 <p>The judge is a model too, and it can be wrong. Label some answers yourself and see how often it agrees with you before you let it block a merge. Where a plain check will do, use the plain check. It's free and it gives the same answer every time.</p>
 
 <h2>Put it in CI</h2>
 <p>If any test fails, <code>promptfoo eval</code> exits with code 100, and that's enough to fail a build. If a perfect score is too strict, set a pass rate:</p>
 <pre><code>PROMPTFOO_PASS_RATE_THRESHOLD=90 npx promptfoo@0.128.0 eval</code></pre>
+<p>That only helps once you have more than a handful of tests. With the two above, one failure is already a 50% pass rate, so 90 still needs both to pass. With ten tests, 90 lets one failure through.</p>
 <p>I use Promptfoo on my own library of coding agents. Eight of them have evals, with 87 cases between them. When a pull request changes an agent's instructions, CI runs only that agent's eval. A change to a shared skill runs the eval of every agent that uses it, and a change to the shared setup runs them all. The bill stays small: every eval runs on the cheapest current Claude model, Promptfoo's cache of model replies is kept between runs so an unchanged case costs nothing, and a new push cancels the run already going. One eval costs a few cents at most.</p>
 <p>Most of those evals don't use a model as a judge. The reviewer agents end their answer with their findings as JSON, and a short script compares each finding's place, kind and severity with the answer I wrote down. For the agents that write code, the check compiles what they wrote and runs it. Every eval also has cases where nothing is wrong, so an agent that flags everything fails just as surely as one that approves everything.</p>
 
