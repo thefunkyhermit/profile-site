@@ -296,7 +296,7 @@ Quick wins to try: Create custom skills for your most repeated workflows that lo
 <p><a href="https://www.linkedin.com/pulse/i-fired-claude-rehired-aidan-gordon-7889c/">The original on LinkedIn</a>, where it first ran.</p>
 </article>
 
-<article class="post" id="promptfoo" data-date="2026-12-30" data-draft>
+<article class="post" id="promptfoo" data-date="2026-12-30">
 <h1>Test your prompts like you test your code</h1>
 <p>Have you ever changed one line in a prompt, tried it on two examples, watched both come back fine, and shipped it? Then a week later someone finds the case that line broke, and you can't say how long it's been broken or what else went with it.</p>
 <p>With code we write tests and run them on every change. Promptfoo lets you do that with prompts. I think of it as integration tests for prompting: the prompt, the model and the way you read the answer all get checked together, the way they'll actually run. You list some inputs, say what a good answer looks like, and it runs every input against the models you pick. It's a command line tool, it's open source under the MIT license, and it's now part of OpenAI. It still works with other companies' models, Claude and Gemini included.</p>
@@ -372,7 +372,8 @@ npx promptfoo@0.128.0 view</code></pre>
 <h2>Put it in CI</h2>
 <p>If any test fails, <code>promptfoo eval</code> exits with code 100, and that's enough to fail a build. If a perfect score is too strict, set a pass rate:</p>
 <pre><code>PROMPTFOO_PASS_RATE_THRESHOLD=90 npx promptfoo@0.128.0 eval</code></pre>
-<p>I use Promptfoo on my own library of coding agents. When a pull request changes an agent, only the evals that depend on it run, which keeps the bill down.</p>
+<p>I use Promptfoo on my own library of coding agents. Eight of them have evals, with 87 cases between them. When a pull request changes an agent's instructions, CI runs only that agent's eval. A change to a shared skill runs the eval of every agent that uses it, and a change to the shared setup runs them all. The bill stays small: every eval runs on the cheapest current Claude model, Promptfoo's cache of model replies is kept between runs so an unchanged case costs nothing, and a new push cancels the run already going. One eval costs a few cents at most.</p>
+<p>Most of those evals don't use a model as a judge. The reviewer agents end their answer with their findings as JSON, and a short script compares each finding's place, kind and severity with the answer I wrote down. For the agents that write code, the check compiles what they wrote and runs it. Every eval also has cases where nothing is wrong, so an agent that flags everything fails just as surely as one that approves everything.</p>
 
 <h2>Where to start</h2>
 <p>Take one prompt you already rely on. Write down five inputs for it, and make one of them the case that went wrong last time. That's enough for a first config, and you'll add to it every time something surprises you.</p>
